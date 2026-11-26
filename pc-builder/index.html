@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Гнездо Сборщика — настоящая сборка ПК</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖥️</text></svg>">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════ ГЛАВНОЕ МЕНЮ ══════════ -->
+  <section id="screen-menu" class="screen active">
+    <div class="menu-hero">
+      <div class="menu-inner">
+        <div class="logo-kicker">СИМУЛЯТОР СБОРКИ ПК</div>
+        <h1 class="logo-title">ГНЕЗДО<br>СБОРЩИКА</h1>
+        <p class="logo-sub">Настоящее железо. Настоящие ошибки.<br>Настоящий POST.</p>
+        <div class="menu-buttons">
+          <button class="btn btn-primary btn-big" id="btn-play">▶ Собрать ПК <span class="btn-note">песочница · без лимита денег</span></button>
+          <button class="btn btn-ghost" id="btn-howto">❓ Как это работает</button>
+          <button class="btn btn-danger-ghost btn-small" id="btn-wipe">Сбросить весь прогресс</button>
+        </div>
+        <div class="menu-foot">Совместимость проверяется по-настоящему: сокеты · чипсеты · DDR4/DDR5 · A2/B2 · TDP · коннекторы БП · габариты</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ МАГАЗИН / КОНФИГУРАТОР ══════════ -->
+  <section id="screen-shop" class="screen">
+    <header class="topbar">
+      <button class="btn btn-ghost btn-small" id="shop-back">← Назад</button>
+      <div class="topbar-title">🛒 Магазин комплектующих</div>
+      <div class="topbar-stats">
+        <span class="chip chip-money" id="shop-money">0 ₽</span>
+        <button class="btn btn-ok" id="btn-to-assembly">К сборке →</button>
+      </div>
+    </header>
+    <div class="shop-layout">
+      <nav class="shop-cats" id="shop-cats"></nav>
+      <div class="shop-grid-wrap">
+        <div class="shop-filter-row">
+          <input id="shop-search" class="shop-search" placeholder="Поиск по названию…">
+          <select id="shop-sort" class="shop-sort">
+            <option value="price-asc">Цена: по возрастанию</option>
+            <option value="price-desc">Цена: по убыванию</option>
+            <option value="name">По названию</option>
+          </select>
+        </div>
+        <div id="parts-grid" class="parts-grid"></div>
+      </div>
+      <aside class="build-panel">
+        <div class="build-panel-head">Твоя сборка <button class="btn btn-danger-ghost btn-tiny" id="btn-clear-cart">Очистить</button></div>
+        <div id="build-lines" class="build-lines"></div>
+        <div class="build-total-row"><span>Итого:</span><b id="build-total">0 ₽</b></div>
+        <div class="compat-head">Проверка совместимости</div>
+        <div id="compat-list" class="compat-list"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ══════════ СБОРКА ══════════ -->
+  <section id="screen-assembly" class="screen">
+    <header class="topbar">
+      <button class="btn btn-ghost btn-small" id="asm-back">← В магазин</button>
+      <div class="topbar-title">🔧 Сборочный стол</div>
+      <div class="topbar-stats"><span class="chip chip-money" id="asm-money">0 ₽</span></div>
+    </header>
+    <div class="asm-layout">
+      <ol id="steps-list" class="steps-list"></ol>
+      <div class="asm-stage-wrap">
+        <div id="asm-stage" class="asm-stage"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ ЗАГРУЗКА / POST ══════════ -->
+  <section id="screen-boot" class="screen">
+    <div class="boot-wrap">
+      <pre id="boot-console" class="boot-console"></pre>
+      <div id="boot-actions" class="boot-actions hidden"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ BIOS ══════════ -->
+  <section id="screen-bios" class="screen">
+    <div class="bios-frame">
+      <div class="bios-titlebar">American Megatrends — UEFI BIOS Utility <span class="bios-ez">EZ Mode</span></div>
+      <div class="bios-cols">
+        <div class="bios-panel">
+          <div class="bios-panel-title">Процессор</div>
+          <div class="bios-row"><span>Модель</span><b id="bios-cpu"></b></div>
+          <div class="bios-row"><span>Ядра / потоки</span><b id="bios-cores"></b></div>
+          <div class="bios-row"><span>Частота</span><b id="bios-boost"></b></div>
+          <div class="bios-row"><span>Температура (сейчас)</span><b id="bios-temp">36°C</b></div>
+          <div class="bios-panel-title" style="margin-top:14px">Память</div>
+          <div class="bios-row"><span>Модули</span><b id="bios-ram-info"></b></div>
+          <div class="bios-row"><span>Текущий режим</span><b id="bios-ram-mode"></b></div>
+          <div class="bios-row"><span>Профиль</span><button class="btn btn-bios" id="btn-xmp">Включить XMP / EXPO</button></div>
+        </div>
+        <div class="bios-panel">
+          <div class="bios-panel-title">Питание и вентиляторы</div>
+          <div class="bios-row"><span>Профиль вентиляторов</span>
+            <span class="fan-profiles">
+              <button class="btn btn-bios fan-btn" data-fan="silent">Тихий</button>
+              <button class="btn btn-bios fan-btn selected" data-fan="standard">Стандарт</button>
+              <button class="btn btn-bios fan-btn" data-fan="turbo">Турбо</button>
+            </span>
+          </div>
+          <div class="bios-row"><span>Turbo Boost / PBO</span><button class="btn btn-bios" id="btn-pbo">Включить</button></div>
+          <div class="bios-row"><span>Режим загрузки</span><b>UEFI, CSM отключён</b></div>
+          <div class="bios-panel-title" style="margin-top:14px">Видеокарта</div>
+          <div class="bios-row"><span>GPU</span><b id="bios-gpu"></b></div>
+          <div class="bios-panel-title" style="margin-top:14px">Загрузка</div>
+          <div class="bios-row"><span>Boot Option #1</span><b>ОС с NVMe (после установки)</b></div>
+          <div class="bios-row"><span>Дата / время</span><b id="bios-clock"></b></div>
+        </div>
+      </div>
+      <div class="bios-statusbar"><span>↑↓←→ выбор · Enter подтвердить · <b>F10 — сохранить и выйти</b></span><button class="btn btn-bios-save" id="btn-bios-save">F10 Сохранить и выйти</button></div>
+    </div>
+  </section>
+
+  <!-- ══════════ УСТАНОВКА ОС ══════════ -->
+  <section id="screen-os" class="screen">
+    <div class="os-wrap">
+      <h2 class="os-title">Установка операционной системы</h2>
+      <div class="os-cards" id="os-cards">
+        <button class="os-card" data-os="win11"><div class="os-logo win">⊞</div><b>Windows 11 Pro</b><span>64-bit · драйверы с Windows Update</span></button>
+        <button class="os-card" data-os="linux"><div class="os-logo linux">🐧</div><b>Linux Mint 22</b><span>64-bit · mesa + nvidia-driver</span></button>
+      </div>
+      <div id="os-progress-wrap" class="os-progress-wrap hidden">
+        <div class="os-bar"><div id="os-bar-fill" class="os-bar-fill"></div></div>
+        <div id="os-status" class="os-status">Копирование файлов…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ РАБОЧИЙ СТОЛ ══════════ -->
+  <section id="screen-desktop" class="screen">
+    <div class="desktop">
+      <div class="desktop-icons" id="desktop-icons"></div>
+      <div class="perf-monitor">
+        <div class="perf-title">📊 Монитор производительности</div>
+        <div id="perf-body" class="perf-body"></div>
+      </div>
+      <div class="taskbar">
+        <span class="taskbar-start">⊞ Пуск</span>
+        <span class="taskbar-pc" id="taskbar-pc">ПК готов</span>
+        <span class="taskbar-clock" id="taskbar-clock"></span>
+      </div>
+      <div id="bench-modal" class="bench-modal hidden">
+        <div class="bench-modal-inner">
+          <div class="bench-modal-head"><b id="bench-modal-title"></b><button class="btn btn-ghost btn-tiny" id="bench-modal-close">✕</button></div>
+          <div id="bench-modal-body" class="bench-modal-body"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ РЕЗУЛЬТАТ / СДАЧА ЗАКАЗА ══════════ -->
+  <section id="screen-result" class="screen">
+    <div class="result-wrap">
+      <div id="result-card" class="result-card"></div>
+      <div class="result-actions">
+        <button class="btn btn-primary" id="btn-result-continue">Продолжить</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ КАК ИГРАТЬ ══════════ -->
+  <section id="screen-howto" class="screen">
+    <header class="topbar">
+      <button class="btn btn-ghost btn-small" data-nav="menu">← В меню</button>
+      <div class="topbar-title">❓ Как это работает</div>
+      <div></div>
+    </header>
+    <div class="howto-wrap">
+      <h2>Железо не прощает</h2>
+      <div class="howto-cols">
+        <div>
+          <h3>🛒 Магазин</h3>
+          <p>Подбирай комплектующие — панель справа в реальном времени проверяет совместимость: сокет, тип памяти, форм-фактор, длина GPU, мощность и коннекторы БП (включая 12VHPWR). Красное — не соберётся. Жёлтое — соберётся, но будет больно.</p>
+          <h3>🔧 Сборка</h3>
+          <ol>
+            <li>Надень ESD-браслет.</li>
+            <li>Поставь стойки в корпус — без них плата замкнёт на корпус и сгорит.</li>
+            <li>Процессор: треугольник на углу CPU к треугольнику на сокете. На AM4 ножки на процессоре — ошибка убьёт его.</li>
+            <li>Термопаста: точка с горошину. Не намазывай как масло на бутерброд.</li>
+            <li>Кулер: крест-накрест. Воздух или СЖО — смотри на TDP.</li>
+            <li>Память: две планки в <b>A2 и B2</b> — двухканал. В A1+B1 — будешь плакать в 3DMark.</li>
+            <li>Материнская плата: уложи на стойки и закрути 9 винтов.</li>
+            <li>Блок питания: вентилятором вниз к перфорации, модулька — красота.</li>
+            <li><b>24-pin ATX</b> и отдельно <b>8-pin EPS (CPU POWER!)</b> — классика: все забывают EPS, и плата делает «нет».</li>
+            <li>Видеокарта в верхний PCIe x16, щелчок защёлки, потом питание.</li>
+            <li>Фронтальная панель: POWER SW, RESET SW, LED ± — перепутал LED — не страшно, перепутал PWR SW с RESET — сюрприз ждёт.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>🖥 Первый запуск</h3>
+          <p>POST покажет, что видит плата. Дальше BIOS: <b>включи XMP/EXPO</b> (иначе 4800 вместо 6000), выбери профиль вентиляторов, сохрани F10. Потом — установка ОС.</p>
+          <h3>📊 Проверка</h3>
+          <p>На рабочем столе: Cinebench-подобный тест, 3DMark-подобный, пять «игр» с FPS в 1080p/1440p/4K и честный стресс-тест. Перегрев → троттлинг → минус баллы. Плохой БП на пределе — случайные сбои.</p>
+          <h3>🧪 Песочница</h3>
+          <p>Свободная песочница: деньги не считаются. Собирай мечту, ломай правила, включай с первого или с пятого раза.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div id="toast" class="toast hidden"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

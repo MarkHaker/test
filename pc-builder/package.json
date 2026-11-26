@@ -1,0 +1,22 @@
+{
+  "name": "pc-builder-sandbox",
+  "version": "1.0.0",
+  "description": "«Гнездо Сборщика» — песочница сборки ПК с реалистичным железом",
+  "directories": {
+    "doc": "docs",
+    "test": "test"
+  },
+  "scripts": {
+    "serve": "python3 -m http.server 8080 --bind 0.0.0.0",
+    "test": "node test/smoke.mjs",
+    "qa": "npx esbuild js/main.js --bundle --format=iife --outfile=qa/bundle.js --log-level=warning && node qa/dom-smoke.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "private": true,
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1"
+  }
+}
