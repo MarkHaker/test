@@ -5,7 +5,8 @@
 ## Запуск
 
 ```bash
-cd docs
+git clone -b arena/58e94725-test https://github.com/MarkHaker/test.git
+cd test
 python3 -m http.server 8080 --bind 0.0.0.0
 # открой http://localhost:8080/
 ```
